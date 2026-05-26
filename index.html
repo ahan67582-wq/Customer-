@@ -1,0 +1,663 @@
+Here is an HTML document that creates a mobile-optimized customer support page with a native app look and feel, including complaint fields and a UPI payment popup.
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0">
+  <title>SupportFlow | Mobile Complaint Desk</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', 'Inter', Helvetica, sans-serif;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 0;
+      margin: 0;
+    }
+
+    /* TRUE MOBILE-FIRST CONTAINER — full width, no overflow */
+    .mobile-app {
+      width: 100%;
+      max-width: 100%;
+      background: #ffffff;
+      min-height: 100vh;
+      box-shadow: none;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* STATUS BAR + HEADER (native feel) */
+    .status-bar {
+      padding: 12px 20px 6px 20px;
+      background: white;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e293b;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 0.5px solid #eef2f6;
+    }
+
+    .main-header {
+      padding: 12px 20px 8px 20px;
+      background: white;
+    }
+
+    .main-header h1 {
+      font-size: 32px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #0F2B3D, #1E4A6E);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .main-header p {
+      font-size: 14px;
+      color: #5b6e8c;
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    /* SCROLLABLE FORM AREA (smooth on mobile) */
+    .form-scroll {
+      flex: 1;
+      padding: 8px 20px 20px 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* modern input groups */
+    .input-card {
+      margin-bottom: 20px;
+      background: #ffffff;
+    }
+
+    .input-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+      margin-left: 6px;
+    }
+
+    .input-field {
+      width: 100%;
+      background: #f9fbfd;
+      border: 1px solid #e2edf2;
+      border-radius: 20px;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      outline: none;
+      color: #0f172a;
+      font-weight: 500;
+    }
+
+    .input-field:focus {
+      border-color: #1E4A6E;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(30,74,110,0.1);
+    }
+
+    textarea.input-field {
+      resize: vertical;
+      min-height: 96px;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: #7c8ba0;
+      margin-top: 6px;
+      margin-left: 12px;
+    }
+
+    /* MODERN CTA BUTTON */
+    .cta-button {
+      background: #0F2B3D;
+      background: linear-gradient(100deg, #0F2B3D, #1F4E6E);
+      width: 100%;
+      border: none;
+      padding: 16px;
+      border-radius: 44px;
+      color: white;
+      font-size: 17px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+      margin-bottom: 20px;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .cta-button:active {
+      transform: scale(0.97);
+      background: #0c2333;
+    }
+
+    /* bottom safe note */
+    .footer-note {
+      background: #f8fafc;
+      padding: 14px 20px;
+      text-align: center;
+      font-size: 12px;
+      color: #5b6e8c;
+      border-top: 0.5px solid #ecf3f9;
+      font-weight: 500;
+    }
+
+    /* ===== MODAL / BOTTOM SHEET (mobile-first) ===== */
+    .modal-mask {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(5px);
+      z-index: 1000;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      visibility: hidden;
+      opacity: 0;
+      transition: visibility 0.2s, opacity 0.2s ease;
+    }
+
+    .modal-mask.active {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .bottom-drawer {
+      background: #ffffff;
+      width: 100%;
+      max-width: 500px;
+      border-radius: 32px 32px 0 0;
+      padding: 24px 24px 32px;
+      animation: slideUp 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      box-shadow: 0 -5px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .drawer-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .drawer-header h3 {
+      font-size: 26px;
+      font-weight: 700;
+      color: #0f2b3d;
+    }
+
+    .fee-chip {
+      background: #fef9e3;
+      color: #b45309;
+      padding: 6px 18px;
+      border-radius: 40px;
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-block;
+      margin-top: 10px;
+    }
+
+    .upi-block {
+      margin: 20px 0 20px;
+    }
+
+    .upi-block label {
+      font-weight: 600;
+      font-size: 15px;
+      color: #1e293b;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .pin-input-mobile {
+      background: #f4f8fe;
+      border: 1px solid #dce5ef;
+      border-radius: 34px;
+      padding: 16px 20px;
+      font-size: 20px;
+      text-align: center;
+      letter-spacing: 5px;
+      font-weight: 600;
+      width: 100%;
+      font-family: monospace;
+    }
+
+    .pin-input-mobile:focus {
+      border-color: #1E4A6E;
+      background: white;
+      outline: none;
+    }
+
+    .demo-badge {
+      background: #f1f5f9;
+      padding: 12px;
+      border-radius: 24px;
+      font-size: 12px;
+      color: #334155;
+      text-align: center;
+      margin: 16px 0;
+    }
+
+    .drawer-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .btn-pay {
+      flex: 1;
+      background: #0F2B3D;
+      padding: 14px;
+      border-radius: 44px;
+      border: none;
+      color: white;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .btn-pay:active {
+      opacity: 0.8;
+      transform: scale(0.97);
+    }
+
+    .btn-cancel {
+      flex: 1;
+      background: #f0f4f9;
+      border: none;
+      border-radius: 44px;
+      font-weight: 600;
+      font-size: 16px;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .btn-cancel:active {
+      background: #e2e8f0;
+    }
+
+    /* TOAST for mobile */
+    .mobile-toast {
+      position: fixed;
+      bottom: 30px;
+      left: 20px;
+      right: 20px;
+      background: #1e293b;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 60px;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+      z-index: 1200;
+      opacity: 0;
+      transition: 0.2s;
+      pointer-events: none;
+      backdrop-filter: blur(12px);
+      background: rgba(15, 23, 42, 0.9);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .mobile-toast.show {
+      opacity: 1;
+    }
+
+    /* Scroll hidden but native */
+    body {
+      overflow-x: hidden;
+    }
+
+    /* input number spinner hide */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+<div class="mobile-app">
+  <!-- authentic mobile header -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <span>📶 🔋 100%</span>
+  </div>
+  <div class="main-header">
+    <h1>HelpDesk</h1>
+    <p>File complaint · ₹5 registration fee</p>
+  </div>
+
+  <div class="form-scroll">
+    <!-- Name Field -->
+    <div class="input-card">
+      <label class="input-label">Full name</label>
+      <input type="text" id="customerName" class="input-field" placeholder="e.g. Rohan Mehta" autocomplete="off">
+    </div>
+
+    <!-- Mobile Number Field -->
+    <div class="input-card">
+      <label class="input-label">Mobile number</label>
+      <input type="tel" id="mobileNumber" class="input-field" placeholder="9876543210" maxlength="10" inputmode="numeric">
+      <div class="hint">10-digit mobile number (starts with 6-9)</div>
+    </div>
+
+    <!-- Address Field -->
+    <div class="input-card">
+      <label class="input-label">Complete address</label>
+      <textarea id="customerAddress" class="input-field" rows="2" placeholder="House no., street, city, PIN code"></textarea>
+    </div>
+
+    <!-- Complaint Field -->
+    <div class="input-card">
+      <label class="input-label">Complaint details</label>
+      <textarea id="complaintText" class="input-field" rows="3" placeholder="Briefly describe your issue..."></textarea>
+    </div>
+
+    <!-- Submit Button -->
+    <button class="cta-button" id="openPaymentBtn">
+      ✉️ Submit complaint • ₹5
+    </button>
+  </div>
+
+  <div class="footer-note">
+    🔒 UPI payment gateway | Your complaint is secure
+  </div>
+</div>
+
+<!-- MODAL (Payment bottom sheet) -->
+<div id="paymentModal" class="modal-mask">
+  <div class="bottom-drawer">
+    <div class="drawer-header">
+      <h3>💰 Payment</h3>
+      <div class="fee-chip">Registration fee ₹5.00</div>
+    </div>
+    <div class="upi-block">
+      <label>🔐 UPI PIN</label>
+      <input type="password" id="upiPinInput" class="pin-input-mobile" maxlength="6" placeholder="••••••" inputmode="numeric" autocomplete="off">
+    </div>
+    <div class="demo-badge">
+      📱 Demo: Enter any 4–6 digit PIN (e.g. 123456)<br>
+      ✅ Simulated payment — complaint submitted instantly
+    </div>
+    <div class="drawer-actions">
+      <button class="btn-cancel" id="cancelPayBtn">Cancel</button>
+      <button class="btn-pay" id="confirmPayBtn">Pay ₹5 & Submit</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastMsg" class="mobile-toast">✨</div>
+
+<script>
+  // ================== MOBILE VIEW COMPLAINT + UPI FLOW ==================
+  // DOM Elements
+  const nameInput = document.getElementById('customerName');
+  const mobileInput = document.getElementById('mobileNumber');
+  const addressInput = document.getElementById('customerAddress');
+  const complaintInput = document.getElementById('complaintText');
+  const openBtn = document.getElementById('openPaymentBtn');
+  const modal = document.getElementById('paymentModal');
+  const confirmBtn = document.getElementById('confirmPayBtn');
+  const cancelBtn = document.getElementById('cancelPayBtn');
+  const upiPinField = document.getElementById('upiPinInput');
+  const toastEl = document.getElementById('toastMsg');
+
+  // Toast (mobile friendly)
+  function showToastMessage(text, duration = 2600) {
+    toastEl.textContent = text;
+    toastEl.classList.add('show');
+    setTimeout(() => {
+      toastEl.classList.remove('show');
+    }, duration);
+  }
+
+  // Close modal (bottom sheet)
+  function closePaymentSheet() {
+    modal.classList.remove('active');
+    upiPinField.value = '';
+  }
+
+  // Open modal
+  function openPaymentSheet() {
+    upiPinField.value = '';
+    modal.classList.add('active');
+    setTimeout(() => upiPinField.focus(), 120);
+  }
+
+  // Form validation (with mobile & fields)
+  function validateForm() {
+    const fullName = nameInput.value.trim();
+    const mobile = mobileInput.value.trim();
+    const address = addressInput.value.trim();
+    const complaint = complaintInput.value.trim();
+
+    if (!fullName) {
+      showToastMessage("⚠️ Please enter your full name");
+      nameInput.focus();
+      return false;
+    }
+    if (!mobile) {
+      showToastMessage("📱 Mobile number required");
+      mobileInput.focus();
+      return false;
+    }
+    const mobileRegex = /^[6-9]\d{9}$/;
+    if (!mobileRegex.test(mobile)) {
+      showToastMessage("❌ Enter valid 10-digit mobile number (6-9)");
+      mobileInput.focus();
+      return false;
+    }
+    if (!address) {
+      showToastMessage("🏠 Address is required");
+      addressInput.focus();
+      return false;
+    }
+    if (!complaint) {
+      showToastMessage("📝 Please describe your complaint");
+      complaintInput.focus();
+      return false;
+    }
+    if (fullName.length < 2) {
+      showToastMessage("Name too short (min 2 characters)");
+      return false;
+    }
+    if (address.length < 5) {
+      showToastMessage("Address must be at least 5 characters");
+      return false;
+    }
+    return true;
+  }
+
+  // Store pending data
+  let pendingData = {
+    name: '',
+    mobile: '',
+    address: '',
+    complaint: ''
+  };
+
+  // Open payment after storing data
+  openBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (!validateForm()) return;
+    // capture data
+    pendingData.name = nameInput.value.trim();
+    pendingData.mobile = mobileInput.value.trim();
+    pendingData.address = addressInput.value.trim();
+    pendingData.complaint = complaintInput.value.trim();
+    openPaymentSheet();
+  });
+
+  // Function to close the page after successful complaint (window close)
+  function attemptClosePage() {
+    showToastMessage("✅ Complaint registered! Closing page...", 1300);
+    setTimeout(() => {
+      try {
+        window.close();
+        // fallback check after 0.5s
+        setTimeout(() => {
+          if (!window.closed) {
+            showToastMessage("🔒 Please close tab manually (browser restriction)", 2800);
+          }
+        }, 400);
+      } catch (err) {
+        showToastMessage("⚠️ Close manually: tab couldn't auto-close", 2500);
+      }
+    }, 800);
+  }
+
+  // Payment Handler (DEMO UPI)
+  function processPaymentAndComplaint() {
+    const upiPin = upiPinField.value.trim();
+    if (!upiPin) {
+      showToastMessage("🔐 Please enter UPI PIN (4-6 digits)");
+      upiPinField.focus();
+      return false;
+    }
+    const pinRegex = /^\d{4,6}$/;
+    if (!pinRegex.test(upiPin)) {
+      showToastMessage("❌ PIN must be 4 to 6 digits (e.g. 123456)");
+      upiPinField.focus();
+      return false;
+    }
+
+    // Simulate payment processing (professional delay)
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = "Processing...";
+    confirmBtn.style.opacity = "0.8";
+
+    setTimeout(() => {
+      // Log complaint to console (simulate backend)
+      console.log("======= NEW SUPPORT TICKET =======");
+      console.log("Customer:", pendingData.name);
+      console.log("Mobile:", pendingData.mobile);
+      console.log("Address:", pendingData.address);
+      console.log("Complaint:", pendingData.complaint);
+      console.log("Payment: ₹5 via UPI (PIN ****) status: SUCCESS");
+      console.log("Timestamp:", new Date().toISOString());
+      
+      // close modal first
+      closePaymentSheet();
+      
+      // reset payment button state
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = "Pay ₹5 & Submit";
+      confirmBtn.style.opacity = "1";
+      
+      // clear stored pending data
+      pendingData = { name: '', mobile: '', address: '', complaint: '' };
+      
+      // optional: clear form fields gracefully (but page will close anyway)
+      // but for better UX, we clear fields just in case close is delayed
+      nameInput.value = '';
+      mobileInput.value = '';
+      addressInput.value = '';
+      complaintInput.value = '';
+      
+      // FINAL STEP: CLOSE THE PAGE as per requirement
+      attemptClosePage();
+    }, 750);
+    
+    return true;
+  }
+
+  // Confirm payment event
+  confirmBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    processPaymentAndComplaint();
+  });
+
+  // Cancel button closes modal
+  cancelBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    closePaymentSheet();
+    showToastMessage("Payment cancelled", 1200);
+  });
+
+  // tap outside modal to close (better UX)
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      closePaymentSheet();
+      showToastMessage("Payment window closed", 1000);
+    }
+  });
+
+  // prevent bottom drawer clicks from closing
+  const drawer = document.querySelector('.bottom-drawer');
+  if (drawer) drawer.addEventListener('click', (e) => e.stopPropagation());
+
+  // enter key on PIN works
+  upiPinField.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      confirmBtn.click();
+    }
+  });
+
+  // mobile number input sanitization (digits only)
+  mobileInput.addEventListener('input', (e) => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+  });
+
+  // tiny haptic style for all buttons (active state)
+  const allButtons = document.querySelectorAll('button');
+  allButtons.forEach(btn => {
+    btn.addEventListener('touchstart', function() {
+      this.style.transform = 'scale(0.97)';
+    }, { passive: true });
+    btn.addEventListener('touchend', function() {
+      this.style.transform = 'scale(1)';
+    });
+    btn.addEventListener('mouseleave', function() {
+      this.style.transform = 'scale(1)';
+    });
+  });
+
+  // improve scroll behavior on mobile
+  const scrollArea = document.querySelector('.form-scroll');
+  if (scrollArea) {
+    scrollArea.addEventListener('touchstart', () => {}, { passive: true });
+  }
+
+  // Additional: ensure modal doesn't break page scroll
+  window.addEventListener('touchmove', (e) => {
+    if (modal.classList.contains('active')) {
+      if (e.target.closest('.bottom-drawer')) {
+        // allow scrolling inside bottom sheet if content overflows? not needed
+        return;
+      } else {
+        e.preventDefault();
+      }
+    }
+  }, { passive: false });
+</script>
+</body>
+</html>
+```
